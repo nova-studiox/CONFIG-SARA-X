@@ -19,15 +19,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Add Android SDK tools to PATH
-        run: echo "/usr/local/lib/android/sdk/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+      - name: Locate Android SDK manager
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found"; exit 1; fi
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses || true
+        run: yes | "$SDKMANAGER" --licenses
 
       - name: Install SDK packages
         run: |
-          sdkmanager "platforms;android-35" "build-tools;36.0.0"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;36.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
