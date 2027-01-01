@@ -60,7 +60,7 @@ jobs:
           CONFIG_SARA_KEY_PASSWORD: ${{ secrets.CONFIG_SARA_KEY_PASSWORD }}
         run: |
           sed -i '/^android\.aapt2FromMavenOverride=/d' gradle.properties
-          gradle assembleRelease --no-daemon
+          gradle assembleRelease --no-daemon --stacktrace --info
           cp app/build/outputs/apk/release/app-release.apk CONFIG-SARA-1.0.1.apk
 
       - name: Upload APK Artifact
